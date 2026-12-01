@@ -13,11 +13,18 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
+// Texto para identificar al usuario: correo, teléfono o invitado
+export const etiquetaUsuario = (user) =>
+  user.email || user.phoneNumber || "Invitado";
+
 export const guardarToken = async (user) => {
   const r = await user.getIdTokenResult();
   localStorage.setItem("token", r.token);
+  localStorage.setItem("refreshToken", user.refreshToken);
+  localStorage.setItem("tokenExpira", r.expirationTime);
   localStorage.setItem("uid", user.uid);
-  localStorage.setItem("email", user.email);
+  localStorage.setItem("email", etiquetaUsuario(user));
+  if (user.phoneNumber) localStorage.setItem("telefono", user.phoneNumber);
 };
 
 export const registrarAcceso = async (user, tipo) => {
@@ -25,7 +32,7 @@ export const registrarAcceso = async (user, tipo) => {
 
   const clave = `accesos_${user.uid}`;
   const datos = JSON.parse(localStorage.getItem(clave)) || {
-    email: user.email,
+    email: etiquetaUsuario(user),
     total: 0,
     primerAcceso: new Date().toLocaleString("es-MX"),
     historial: []
@@ -35,14 +42,14 @@ export const registrarAcceso = async (user, tipo) => {
   datos.total += 1;
   datos.ultimoAcceso = ahora;
   datos.historial.push({ tipo, fecha: ahora });
-  datos.historial = datos.historial.slice(-20); 
+  datos.historial = datos.historial.slice(-20);
 
   localStorage.setItem(clave, JSON.stringify(datos));
   return datos;
 };
 
 export const limpiarSesion = () => {
-  ["token", "refreshToken", "tokenExpira", "uid", "email"].forEach((k) =>
+  ["token", "refreshToken", "tokenExpira", "uid", "email", "telefono"].forEach((k) =>
     localStorage.removeItem(k)
   );
 };
@@ -61,7 +68,19 @@ export const traducirError = (code) => {
     "auth/wrong-password": "Contraseña incorrecta.",
     "auth/too-many-requests": "Demasiados intentos. Intenta más tarde.",
     "auth/network-request-failed": "Error de conexión.",
-    "auth/configuration-not-found": "Authentication no está habilitado en Firebase."
+    "auth/configuration-not-found": "Authentication no está habilitado en Firebase.",
+    "auth/operation-not-allowed": "Este método no está habilitado en Firebase.",
+    "auth/popup-closed-by-user": "Cerraste la ventana de Google.",
+    "auth/popup-blocked": "El navegador bloqueó la ventana emergente.",
+    "auth/unauthorized-domain": "Dominio no autorizado en Firebase (agrega 127.0.0.1).",
+    "auth/invalid-phone-number": "Número no válido. Usa +52 y 10 dígitos.",
+    "auth/missing-phone-number": "Escribe tu número de teléfono.",
+    "auth/invalid-verification-code": "El código es incorrecto.",
+    "auth/code-expired": "El código expiró, solicita uno nuevo.",
+    "auth/quota-exceeded": "Se agotó el límite de SMS. Intenta más tarde.",
+    "auth/captcha-check-failed": "Falló la verificación reCAPTCHA.",
+    "auth/billing-not-enabled": "Firebase requiere el plan Blaze para enviar SMS reales. Usa un número de prueba.",
+    "auth/operation-not-allowed": "Método o región no habilitados en Firebase (revisa Teléfono y la política de regiones de SMS).",
   };
   return errores[code] || "Ocurrió un error: " + code;
 };

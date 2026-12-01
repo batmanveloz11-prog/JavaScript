@@ -1,4 +1,4 @@
-import { auth, limpiarSesion } from "./firebase.js";
+import { auth, limpiarSesion, etiquetaUsuario } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 onAuthStateChanged(auth, (user) => {
@@ -6,7 +6,7 @@ onAuthStateChanged(auth, (user) => {
     window.location.href = "index.html";
     return;
   }
-  document.getElementById("usuario").textContent = user.email;
+  document.getElementById("usuario").textContent = etiquetaUsuario(user);
 });
 
 document.getElementById("btnSalir").addEventListener("click", async () => {
