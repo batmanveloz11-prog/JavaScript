@@ -81,6 +81,7 @@ export const traducirError = (code) => {
     "auth/captcha-check-failed": "Falló la verificación reCAPTCHA.",
     "auth/billing-not-enabled": "Firebase requiere el plan Blaze para enviar SMS reales. Usa un número de prueba.",
     "auth/operation-not-allowed": "Método o región no habilitados en Firebase (revisa Teléfono y la política de regiones de SMS).",
+    "auth/account-exists-with-different-credential": "Ya existe una cuenta con ese correo usando otro método (por ejemplo Google). Entra con ese método.",
   };
   return errores[code] || "Ocurrió un error: " + code;
 };

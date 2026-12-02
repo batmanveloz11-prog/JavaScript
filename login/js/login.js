@@ -4,6 +4,7 @@ import {
   signInAnonymously,
   signInWithPopup,
   GoogleAuthProvider,
+  GithubAuthProvider,
   RecaptchaVerifier,
   signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -60,6 +61,17 @@ document.getElementById("google").addEventListener("click", async () => {
     provider.setCustomParameters({ prompt: "select_account" });
     const cred = await signInWithPopup(auth, provider);
     await entrar(cred.user, "google", "Bienvenido");
+  } catch (error) {
+    mostrarError(error);
+  }
+});
+// ---------- GitHub ----------
+document.getElementById("github").addEventListener("click", async () => {
+  try {
+    const provider = new GithubAuthProvider();
+    provider.addScope("user:email"); // para obtener el correo
+    const cred = await signInWithPopup(auth, provider);
+    await entrar(cred.user, "github", "Bienvenido");
   } catch (error) {
     mostrarError(error);
   }
