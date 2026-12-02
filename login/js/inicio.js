@@ -7,6 +7,7 @@ onAuthStateChanged(auth, (user) => {
     return;
   }
   document.getElementById("usuario").textContent = etiquetaUsuario(user);
+  document.getElementById("proveedor").textContent = proveedorUsuario(user);
 });
 
 document.getElementById("btnSalir").addEventListener("click", async () => {

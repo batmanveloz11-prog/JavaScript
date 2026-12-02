@@ -14,8 +14,35 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 // Texto para identificar al usuario: correo, teléfono o invitado
-export const etiquetaUsuario = (user) =>
-  user.email || user.phoneNumber || "Invitado";
+// Datos del proveedor con el que se inició sesión (google.com, github.com, phone, etc.)
+const datosProveedor = (user) =>
+  user.providerData.find((p) => p.providerId === "github.com") ||
+  user.providerData.find((p) => p.providerId === "facebook.com") ||
+  user.providerData.find((p) => p.providerId === "google.com") ||
+  user.providerData[0] ||
+  null;
+
+// Correo (o teléfono, o nombre) que se muestra en pantalla
+export const etiquetaUsuario = (user) => {
+  if (user.isAnonymous) return "Invitado";
+  const p = datosProveedor(user);
+  return user.email || (p && p.email) || user.phoneNumber || (p && p.displayName) || "Usuario";
+};
+
+// Texto que indica con qué cuenta entró
+export const proveedorUsuario = (user) => {
+  if (user.isAnonymous) return "Cuenta de invitado";
+  const p = datosProveedor(user);
+  if (!p) return "";
+  const nombres = {
+    "github.com": "Cuenta de GitHub",
+    "google.com": "Cuenta de Google",
+    "phone": "Cuenta de teléfono",
+    "password": "Correo y contraseña",
+    "facebook.com": "Cuenta de Facebook"
+  };
+  return nombres[p.providerId] || p.providerId;
+};
 
 export const guardarToken = async (user) => {
   const r = await user.getIdTokenResult();

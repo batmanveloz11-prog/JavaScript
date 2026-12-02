@@ -5,6 +5,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   GithubAuthProvider,
+  FacebookAuthProvider,
   RecaptchaVerifier,
   signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -72,6 +73,17 @@ document.getElementById("github").addEventListener("click", async () => {
     provider.addScope("user:email"); // para obtener el correo
     const cred = await signInWithPopup(auth, provider);
     await entrar(cred.user, "github", "Bienvenido");
+  } catch (error) {
+    mostrarError(error);
+  }
+});
+// ---------- Facebook ----------
+document.getElementById("facebook").addEventListener("click", async () => {
+  try {
+    const provider = new FacebookAuthProvider();
+    provider.addScope("email");
+    const cred = await signInWithPopup(auth, provider);
+    await entrar(cred.user, "facebook", "Bienvenido");
   } catch (error) {
     mostrarError(error);
   }
